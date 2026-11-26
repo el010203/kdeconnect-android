@@ -17,10 +17,12 @@ import android.telephony.PhoneNumberUtils
 import android.telephony.TelephonyManager
 import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
+import org.kde.kdeconnect.KdeConnect
 import org.kde.kdeconnect.NetworkPacket
 import org.kde.kdeconnect.helpers.ContactsHelper
 import org.kde.kdeconnect.plugins.Plugin
 import org.kde.kdeconnect.plugins.PluginFactory.LoadablePlugin
+import org.kde.kdeconnect.plugins.screencast.ScreencastPlugin
 import org.kde.kdeconnect.ui.PluginSettingsFragment
 import org.kde.kdeconnect_tp.R
 import java.util.Timer
@@ -102,6 +104,10 @@ class TelephonyPlugin : Plugin() {
                 device.sendPacket(np)
             }
             TelephonyManager.CALL_STATE_IDLE -> {
+                // The call is over, so stop sharing the phone's screen instead of leaving the
+                // capture running
+                stopScreenShare()
+
                 val lastPacket = lastPacket ?: return
                 // Resend a cancel of the last event (can either be "ringing" or "talking")
                 lastPacket["isCancel"] = "true"
@@ -141,6 +147,11 @@ class TelephonyPlugin : Plugin() {
             am.setStreamVolume(AudioManager.STREAM_RING, AudioManager.ADJUST_UNMUTE, 0)
             isMuted = false
         }
+    }
+
+    private fun stopScreenShare() {
+        if (!isDeviceInitialized) return
+        KdeConnect.getInstance().getDevicePlugin<ScreencastPlugin>(device.deviceId)?.stopSharing()
     }
 
     private fun muteRinger() {
