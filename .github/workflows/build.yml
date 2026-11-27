@@ -82,12 +82,19 @@ jobs:
 
       - name: Sign release APK
         run: |
+          UNSIGNED_APK=$(find build/outputs/apk/release -name '*.apk' -type f | head -1)
+          if [ -z "$UNSIGNED_APK" ]; then
+            echo "No unsigned APK found in build/outputs/apk/release/"
+            ls -la build/outputs/apk/release/ || true
+            exit 1
+          fi
+          echo "Found unsigned APK: $UNSIGNED_APK"
           apksigner sign \
             --ks kdeconnect-release.keystore \
             --ks-pass pass:${KSTORE_PASS} \
             --ks-key-alias kdeconnect \
             --out build/outputs/apk/release/app-release-signed.apk \
-            build/outputs/apk/release/app-release-unsigned.apk
+            "$UNSIGNED_APK"
 
       - name: Upload signed release APK
         uses: actions/upload-artifact@v4
