@@ -22,7 +22,12 @@ jobs:
 
       - uses: android-actions/setup-android@v3
         with:
-          packages: 'platform-tools build-tools'
+          packages: 'platform-tools'
+          accept-android-sdk-licenses: true
+
+      - name: Install build-tools
+        run: |
+          sdkmanager "build-tools;35.0.0" --licenses=""
 
       - name: Build
         run: |
@@ -48,7 +53,12 @@ jobs:
 
       - uses: android-actions/setup-android@v3
         with:
-          packages: 'platform-tools build-tools'
+          packages: 'platform-tools'
+          accept-android-sdk-licenses: true
+
+      - name: Install build-tools
+        run: |
+          sdkmanager "build-tools;35.0.0" --licenses=""
 
       - name: Generate signing keystore
         run: |
